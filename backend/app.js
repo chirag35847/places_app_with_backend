@@ -18,8 +18,16 @@ app.use((req, res, next) => {
   next();
 });
 
+async function sleep(time){
+  return new Promise((resolve)=>{
+    setTimeout(resolve, time)
+  })
+}
+
 app.get('/places', async (req, res) => {
   const fileContent = await fs.readFile('./data/places.json');
+  console.log("Places spi called")
+  // await sleep(5000)
 
   const placesData = JSON.parse(fileContent);
 

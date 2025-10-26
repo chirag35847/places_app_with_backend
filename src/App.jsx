@@ -5,13 +5,18 @@ import Modal from './components/Modal.jsx';
 import DeleteConfirmation from './components/DeleteConfirmation.jsx';
 import logoImg from './assets/logo.png';
 import AvailablePlaces from './components/AvailablePlaces.jsx';
+import {updateUserPlaces, fetchUserPlaces} from './http.js'
+import { useEffect } from 'react';
 
 function App() {
   const selectedPlace = useRef();
 
   const [userPlaces, setUserPlaces] = useState([]);
+  const [errorUpdatingPlaces, setErrorUpdatingPlaces] = useState();
+  const [isLoading, setIsLoading] = useState(false);
 
   const [modalIsOpen, setModalIsOpen] = useState(false);
+  const [fetchSelectedPlacesError, setSelectedPlacesError] = useState();
 
   function handleStartRemovePlace(place) {
     setModalIsOpen(true);
@@ -22,7 +27,24 @@ function App() {
     setModalIsOpen(false);
   }
 
-  function handleSelectPlace(selectedPlace) {
+  useEffect(()=>{
+    async function fetchUserSelectedPlaces(){
+      setIsLoading(true);
+      try{
+        const places = await fetchUserPlaces();
+        setUserPlaces(places);
+      }catch (error){
+        setSelectedPlacesError({
+          message: error.message || "something went wrong",
+        })
+      }
+
+      setIsLoading(false);
+    }
+    fetchUserSelectedPlaces();
+  },[])
+
+  async function handleSelectPlace(selectedPlace) {
     setUserPlaces((prevPickedPlaces) => {
       if (!prevPickedPlaces) {
         prevPickedPlaces = [];
@@ -32,6 +54,15 @@ function App() {
       }
       return [selectedPlace, ...prevPickedPlaces];
     });
+
+    try {
+      await updateUserPlaces([selectedPlace, ...userPlaces]);
+    } catch (error) {
+      setUserPlaces(userPlaces)
+      setErrorUpdatingPlaces({
+        message: error.message || "Failed to update the places",
+      })
+    }
   }
 
   const handleRemovePlace = useCallback(async function handleRemovePlace() {
@@ -39,8 +70,17 @@ function App() {
       prevPickedPlaces.filter((place) => place.id !== selectedPlace.current.id)
     );
 
+    try {
+      await updateUserPlaces(userPlaces.filter((place)=>place.id !== selectedPlace.current.id));
+    } catch (error) {
+      setUserPlaces(userPlaces);
+      setErrorUpdatingPlaces({
+        message: error.message || "failed to update"
+      })
+    }
+
     setModalIsOpen(false);
-  }, []);
+  }, [userPlaces]);
 
   return (
     <>

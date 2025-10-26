@@ -1,8 +1,10 @@
-export default function Places({ title, places, fallbackText, onSelectPlace }) {
+export default function Places({ title, places, fallbackText, onSelectPlace, isFetching }) {
   console.log(places);
+  console.log(isFetching)
   return (
     <section className="places-category">
       <h2>{title}</h2>
+      {isFetching && <p>{"Places being loaded, please wait...."}</p>}
       {places.length === 0 && <p className="fallback-text">{fallbackText}</p>}
       {places.length > 0 && (
         <ul className="places">
